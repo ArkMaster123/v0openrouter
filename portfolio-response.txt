@@ -1,0 +1,586 @@
+Below is a complete implementation of a modern personal portfolio website for Noah Santoni, a developer. This is built as a Next.js 15 application using the App Router, TypeScript, and Tailwind CSS. The site is professional, responsive (mobile-first design with Tailwind's responsive utilities), and showcases development skills through sections like Hero, About, Skills, Projects, and Contact.
+
+I've structured the output by file, with each file's content in a code block. To set this up:
+
+1. Create a new directory (e.g., `noah-portfolio`).
+2. Add all these files to the appropriate locations.
+3. Run `npm install` to install dependencies.
+4. Run `npm run dev` to start the development server (visits `http://localhost:3000`).
+
+The design is clean and modern: 
+- Uses a sans-serif font (Inter from Google Fonts).
+- Hero with a subtle gradient background and call-to-action.
+- Responsive navigation (hamburger menu on mobile).
+- Skills as icons/chips (using Tailwind classes; you can add SVGs or libraries like Heroicons for icons).
+- Projects as cards with placeholders (replace with real images/links).
+- Contact form (basic; integrates with something like EmailJS or Formspree in production).
+- Dark mode toggle (optional, via Tailwind's dark mode support).
+- SEO-friendly with metadata.
+
+No external libraries beyond the basics (e.g., no Framer Motion for animations to keep it lightweight; add if needed).
+
+---
+
+### `package.json`
+```json
+{
+  "name": "noah-portfolio",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "next": "^15.0.0-rc.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.10",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "autoprefixer": "^10.4.19",
+    "eslint": "^8.57.0",
+    "eslint-config-next": "15.0.0-rc.0",
+    "postcss": "^8.4.39",
+    "tailwindcss": "^3.4.6",
+    "typescript": "^5.5.3"
+  }
+}
+```
+
+---
+
+### `next.config.mjs`
+```javascript
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  // Add any custom config here (e.g., images, env vars)
+  images: {
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: '**',
+      },
+    ],
+  },
+};
+
+export default nextConfig;
+```
+
+---
+
+### `tailwind.config.js`
+```javascript
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  darkMode: 'class', // Enable dark mode if desired (toggle via class)
+  content: [
+    './pages/**/*.{js,ts,jsx,tsx,mdx}',
+    './components/**/*.{js,ts,jsx,tsx,mdx}',
+    './app/**/*.{js,ts,jsx,tsx,mdx}',
+  ],
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['Inter', 'sans-serif'],
+      },
+      colors: {
+        primary: {
+          50: '#eff6ff',
+          500: '#3b82f6',
+          600: '#2563eb',
+          900: '#1e3a8a',
+        },
+      },
+      animation: {
+        'fade-in': 'fadeIn 0.5s ease-in-out',
+      },
+      keyframes: {
+        fadeIn: {
+          '0%': { opacity: '0', transform: 'translateY(10px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+      },
+    },
+  },
+  plugins: [],
+};
+```
+
+---
+
+### `postcss.config.js`
+```javascript
+module.exports = {
+  plugins: {
+    tailwindcss: {},
+    autoprefixer: {},
+  },
+};
+```
+
+---
+
+### `tsconfig.json`
+```json
+{
+  "compilerOptions": {
+    "lib": ["dom", "dom.iterable", "es6"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "preserve",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./*"]
+    }
+  },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+  "exclude": ["node_modules"]
+}
+```
+
+---
+
+### `app/globals.css`
+```css
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom styles */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-primary-600 hover:bg-primary-900 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-300;
+  }
+  
+  .section {
+    @apply py-16 px-4 md:px-8 lg:px-16;
+  }
+  
+  .card {
+    @apply bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700 transition-shadow duration-300 hover:shadow-xl;
+  }
+}
+```
+
+---
+
+### `app/layout.tsx`
+```tsx
+import type { Metadata } from 'next';
+import { Inter } from 'next/font/google';
+import './globals.css';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
+
+const inter = Inter({ subsets: ['latin'] });
+
+export const metadata: Metadata = {
+  title: 'Noah Santoni - Full-Stack Developer',
+  description: 'Portfolio showcasing web development projects, skills, and experience of Noah Santoni.',
+  keywords: ['developer', 'portfolio', 'full-stack', 'Next.js', 'TypeScript'],
+  openGraph: {
+    title: 'Noah Santoni - Full-Stack Developer',
+    description: 'Portfolio showcasing web development projects, skills, and experience of Noah Santoni.',
+    images: '/og-image.jpg', // Add an OG image in public/
+    type: 'website',
+  },
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="en" className="dark">
+      <body className={inter.className}>
+        <Header />
+        <main>{children}</main>
+        <Footer />
+      </body>
+    </html>
+  );
+}
+```
+
+---
+
+### `app/page.tsx`
+```tsx
+import Hero from '@/components/Hero';
+import About from '@/components/About';
+import Skills from '@/components/Skills';
+import Projects from '@/components/Projects';
+import Contact from '@/components/Contact';
+
+export default function Home() {
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white">
+      <Hero />
+      <About />
+      <Skills />
+      <Projects />
+      <Contact />
+    </div>
+  );
+}
+```
+
+---
+
+### `components/Header.tsx`
+```tsx
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+
+export default function Header() {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const navLinks = [
+    { href: '#about', label: 'About' },
+    { href: '#skills', label: 'Skills' },
+    { href: '#projects', label: 'Projects' },
+    { href: '#contact', label: 'Contact' },
+  ];
+
+  return (
+    <header className="fixed top-0 w-full bg-white/80 dark:bg-gray-900/80 backdrop-blur-md z-50 border-b border-gray-200 dark:border-gray-700">
+      <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between items-center py-4">
+          <Link href="/" className="text-2xl font-bold text-primary-600">
+            Noah Santoni
+          </Link>
+          <div className="hidden md:flex space-x-8">
+            {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="text-gray-700 dark:text-gray-300 hover:text-primary-600 transition-colors"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </div>
+          <button
+            onClick={() => setIsOpen(!isOpen)}
+            className="md:hidden text-gray-700 dark:text-gray-300"
+          >
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d={isOpen ? 'M6 18L18 6M6 6l12 12' : 'M4 6h16M4 12h16M4 18h16'}
+              />
+            </svg>
+          </button>
+        </div>
+        {isOpen && (
+          <div className="md:hidden pb-4 space-y-4">
+            {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="block text-gray-700 dark:text-gray-300 hover:text-primary-600"
+                onClick={() => setIsOpen(false)}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </div>
+        )}
+      </nav>
+    </header>
+  );
+}
+```
+
+---
+
+### `components/Hero.tsx`
+```tsx
+export default function Hero() {
+  return (
+    <section className="section bg-gradient-to-br from-primary-50 to-blue-100 dark:from-gray-900 dark:to-gray-800 min-h-screen flex items-center justify-center">
+      <div className="text-center max-w-4xl mx-auto px-4 animate-fade-in">
+        <h1 className="text-5xl md:text-7xl font-bold mb-6">
+          Hi, I'm <span className="text-primary-600">Noah Santoni</span>
+        </h1>
+        <p className="text-xl md:text-2xl mb-8 text-gray-600 dark:text-gray-300">
+          Full-Stack Developer passionate about building scalable web applications with modern technologies like Next.js, TypeScript, and Tailwind CSS.
+        </p>
+        <div className="space-x-4">
+          <a href="#projects" className="btn-primary inline-block">
+            View My Work
+          </a>
+          <a
+            href="/resume.pdf" // Add resume.pdf to public/
+            download
+            className="inline-block border-2 border-gray-300 dark:border-gray-600 hover:border-primary-600 text-gray-700 dark:text-gray-300 px-6 py-3 rounded-lg transition-colors"
+          >
+            Download Resume
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+---
+
+### `components/About.tsx`
+```tsx
+export default function About() {
+  return (
+    <section id="about" className="section bg-white dark:bg-gray-800">
+      <div className="max-w-7xl mx-auto">
+        <h2 className="text-4xl font-bold text-center mb-12">About Me</h2>
+        <div className="grid md:grid-cols-2 gap-12 items-center">
+          <div>
+            <p className="text-lg leading-relaxed mb-6">
+              I'm a dedicated full-stack developer with 5+ years of experience in creating user-centric web applications. I specialize in modern JavaScript frameworks and love turning complex problems into elegant solutions.
+            </p>
+            <p className="text-lg leading-relaxed">
+              When I'm not coding, I enjoy exploring new technologies, contributing to open-source, and hiking in the mountains.
+            </p>
+          </div>
+          <div className="text-center">
+            <img
+              src="/profile.jpg" // Add profile.jpg to public/
+              alt="Noah Santoni"
+              className="w-64 h-64 rounded-full mx-auto object-cover shadow-lg"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+---
+
+### `components/Skills.tsx`
+```tsx
+const skills = [
+  { name: 'TypeScript', level: 'Advanced' },
+  { name: 'Next.js', level: 'Advanced' },
+  { name: 'React', level: 'Advanced' },
+  { name: 'Tailwind CSS', level: 'Advanced' },
+  { name: 'Node.js', level: 'Intermediate' },
+  { name: 'PostgreSQL', level: 'Intermediate' },
+  { name: 'Docker', level: 'Basic' },
+];
+
+export default function Skills() {
+  return (
+    <section id="skills" className="section bg-gray-50 dark:bg-gray-900">
+      <div className="max-w-7xl mx-auto">
+        <h2 className="text-4xl font-bold text-center mb-12">Skills</h2>
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          {skills.map((skill) => (
+            <div key={skill.name} className="card text-center">
+              <h3 className="font-semibold text-lg mb-2">{skill.name}</h3>
+              <p className="text-sm text-gray-600 dark:text-gray-400">{skill.level}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+---
+
+### `components/Projects.tsx`
+```tsx
+const projects = [
+  {
+    title: 'E-Commerce Platform',
+    description: 'A full-stack e-commerce site built with Next.js and Stripe integration.',
+    tech: ['Next.js', 'TypeScript', 'Tailwind'],
+    link: 'https://github.com/noah-santoni/ecommerce',
+    image: '/project1.jpg', // Add images to public/
+  },
+  {
+    title: 'Task Management App',
+    description: 'A collaborative task app with real-time updates using Socket.io.',
+    tech: ['React', 'Node.js', 'PostgreSQL'],
+    link: 'https://github.com/noah-santoni/task-app',
+    image: '/project2.jpg',
+  },
+  {
+    title: 'Personal Blog',
+    description: 'A static blog generated with Next.js and MDX for dynamic content.',
+    tech: ['Next.js', 'MDX', 'Tailwind'],
+    link: 'https://github.com/noah-santoni/blog',
+    image: '/project3.jpg',
+  },
+];
+
+export default function Projects() {
+  return (
+    <section id="projects" className="section bg-white dark:bg-gray-800">
+      <div className="max-w-7xl mx-auto">
+        <h2 className="text-4xl font-bold text-center mb-12">Projects</h2>
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {projects.map((project, index) => (
+            <div key={index} className="card group">
+              <img
+                src={project.image}
+                alt={project.title}
+                className="w-full h-48 object-cover rounded-t-xl mb-4"
+              />
+              <h3 className="font-semibold text-xl mb-2">{project.title}</h3>
+              <p className="text-gray-600 dark:text-gray-300 mb-4">{project.description}</p>
+              <div className="flex flex-wrap gap-2 mb-4">
+                {project.tech.map((t) => (
+                  <span key={t} className="px-2 py-1 bg-primary-100 dark:bg-primary-900 text-primary-800 dark:text-primary-200 text-sm rounded">
+                    {t}
+                  </span>
+                ))}
+              </div>
+              <a
+                href={project.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary-600 hover:underline font-medium"
+              >
+                View on GitHub →
+              </a>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+---
+
+### `components/Contact.tsx`
+```tsx
+'use client';
+
+import { useState } from 'react';
+
+export default function Contact() {
+  const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+  const [submitted, setSubmitted] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    // In production, integrate with EmailJS, Netlify Forms, or API route
+    console.log('Form submitted:', formData);
+    setSubmitted(true);
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  return (
+    <section id="contact" className="section bg-gray-50 dark:bg-gray-900">
+      <div className="max-w-7xl mx-auto">
+        <h2 className="text-4xl font-bold text-center mb-12">Get In Touch</h2>
+        {submitted ? (
+          <p className="text-center text-xl text-green-600">Thanks for your message! I'll get back to you soon.</p>
+        ) : (
+          <form onSubmit={handleSubmit} className="max-w-md mx-auto space-y-6">
+            <input
+              type="text"
+              name="name"
+              placeholder="Your Name"
+              value={formData.name}
+              onChange={handleChange}
+              required
+              className="w-full p-4 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-600 focus:border-transparent"
+            />
+            <input
+              type="email"
+              name="email"
+              placeholder="Your Email"
+              value={formData.email}
+              onChange={handleChange}
+              required
+              className="w-full p-4 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-600 focus:border-transparent"
+            />
+            <textarea
+              name="message"
+              placeholder="Your Message"
+              rows={5}
+              value={formData.message}
+              onChange={handleChange}
+              required
+              className="w-full p-4 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-600 focus:border-transparent"
+            />
+            <button type="submit" className="btn-primary w-full">
+              Send Message
+            </button>
+          </form>
+        )}
+        <div className="text-center mt-8">
+          <p className="text-gray-600 dark:text-gray-300">
+            Or email me directly at{' '}
+            <a href="mailto:noah@example.com" className="text-primary-600 hover:underline">
+              noah@example.com
+            </a>
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+---
+
+### `components/Footer.tsx`
+```tsx
+export default function Footer() {
+  return (
+    <footer className="bg-gray-900 text-white py-8">
+      <div className="max-w-7xl mx-auto px-4 text-center">
+        <p>&copy; 2024 Noah Santoni. All rights reserved.</p>
+        <div className="mt-4 space-x-4">
+          <a href="https://linkedin.com/in/noah-santoni" className="hover:text-primary-600">LinkedIn</a>
+          <a href="https://github.com/noah-santoni" className="hover:text-primary-600">GitHub</a>
+          <a href="https://twitter.com/noah-santoni" className="hover:text-primary-600">Twitter</a>
+        </div>
+      </div>
+    </footer>
+  );
+}
+```
+
+This completes the portfolio. Replace placeholders (e.g., images, links, emails) with real content. For production, add error handling, form submission (e.g., via Next.js API routes), and deploy to Vercel. If you need additions like dark mode toggle or animations, let me know!
